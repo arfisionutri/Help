@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Saúde Integrada</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --teal: #0F6E56; --teal-dark: #085041; --teal-light: #E1F5EE; --teal-mid: #5DCAA5;
+  --purple: #534AB7; --purple-light: #EEEDFE;
+  --amber: #854F0B; --amber-light: #FAEEDA;
+  --red: #A32D2D; --red-light: #FCEBEB;
+  --green: #3B6D11; --green-light: #EAF3DE;
+  --blue: #185FA5; --blue-light: #E6F1FB;
+  --gray-50: #F7F6F3; --gray-100: #EEECE8; --gray-200: #D5D3CC;
+  --gray-400: #9B9892; --gray-600: #5F5E5A; --gray-800: #2A2927;
+  --white: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+.sidebar { position: fixed; top: 0; left: 0; width: 230px; height: 100vh; background: var(--white); border-right: 1px solid var(--gray-100); display: flex; flex-direction: column; z-index: 100; box-shadow: var(--shadow-sm); }
+.sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--gray-100); }
+.sidebar-logo .logo-mark { width: 36px; height: 36px; background: var(--teal); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.sidebar-logo .logo-mark svg { width: 20px; height: 20px; }
+.sidebar-logo h1 { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--gray-800); line-height: 1.3; }
+.sidebar-logo p { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+.nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-md); cursor: pointer; font-size: 13.5px; font-weight: 400; color: var(--gray-600); transition: all 0.15s; border: none; background: transparent; width: 100%; text-align: left; }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-item:hover { background: var(--gray-50); color: var(--gray-800); }
+.nav-item.active { background: var(--teal-light); color: var(--teal); font-weight: 500; }
+.nav-divider { height: 1px; background: var(--gray-100); margin: 8px 0; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--gray-100); font-size: 11px; color: var(--gray-400); }
+.main { margin-left: 230px; min-height: 100vh; }
+.topbar { position: sticky; top: 0; z-index: 50; background: rgba(247,246,243,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--gray-100); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+.topbar h2 { font-size: 16px; font-weight: 500; color: var(--gray-800); }
+.topbar-date { font-size: 12px; color: var(--gray-400); }
+.content { padding: 24px 28px; max-width: 860px; }
+.page { display: none; } .page.active { display: block; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 16px 20px; box-shadow: var(--shadow-sm); }
+.stat-card .stat-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.stat-card .stat-icon svg { width: 16px; height: 16px; }
+.stat-card .stat-value { font-size: 28px; font-weight: 600; color: var(--gray-800); line-height: 1; }
+.stat-card .stat-label { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+.card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+.card-title { font-size: 13px; font-weight: 500; color: var(--gray-800); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.tag-teal { background: var(--teal-light); color: var(--teal); }
+.patient-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm); transition: border-color 0.15s, box-shadow 0.15s; }
+.patient-card:hover { border-color: var(--teal-mid); box-shadow: var(--shadow-md); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--teal); flex-shrink: 0; }
+.patient-info { flex: 1; cursor: pointer; min-width: 0; }
+.patient-info strong { font-size: 14px; font-weight: 500; color: var(--gray-800); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.patient-info span { font-size: 12px; color: var(--gray-400); }
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.badge-tratamento { background: var(--green-light); color: var(--green); }
+.badge-alta { background: var(--teal-light); color: var(--teal); }
+.badge-aguardando { background: var(--amber-light); color: var(--amber); }
+.btn { padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; font-weight: 500; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.btn-primary { background: var(--teal); color: var(--white); } .btn-primary:hover { background: var(--teal-dark); }
+.btn-purple { background: var(--purple); color: var(--white); } .btn-purple:hover { background: #3f37a0; }
+.btn-outline { background: transparent; border: 1px solid var(--gray-200); color: var(--gray-600); } .btn-outline:hover { background: var(--gray-50); }
+.btn-edit { background: var(--amber-light); color: var(--amber); border: 1px solid #e8c080; } .btn-edit:hover { background: #f5d9a0; }
+.btn-pdf { background: var(--blue-light); color: var(--blue); border: 1px solid #aacdf0; } .btn-pdf:hover { background: #cce0f8; }
+.btn-danger { background: var(--red-light); color: var(--red); border: 1px solid #e8a0a0; } .btn-danger:hover { background: #f7c1c1; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-group { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.single { grid-template-columns: 1fr; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11.5px; color: var(--gray-600); font-weight: 500; }
+.field input, .field select, .field textarea { font-size: 13.5px; padding: 8px 11px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-800); font-family: 'DM Sans', sans-serif; width: 100%; outline: none; transition: border-color 0.15s; }
+.field textarea { resize: vertical; min-height: 70px; line-height: 1.55; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--teal-mid); box-shadow: 0 0 0 3px rgba(15,110,86,0.08); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+.toolbar-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+.toolbar-right { display: flex; gap: 6px; flex-wrap: wrap; }
+.evo-item { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+.evo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+.evo-meta { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+.evo-meta span { font-size: 12px; color: var(--gray-400); margin-left: 8px; font-weight: 400; }
+.evo-body p { font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 3px; }
+.evo-body strong { color: var(--gray-800); font-weight: 500; }
+.evo-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.pain-scale { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 5px; }
+.pain-dot { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gray-200); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--gray-600); transition: all 0.12s; }
+.pain-dot:hover { border-color: var(--teal); }
+.pain-dot.sel { border-color: transparent; color: var(--white); }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.info-item label { font-size: 11px; color: var(--gray-400); display: block; margin-bottom: 2px; }
+.info-item span { font-size: 13px; color: var(--gray-800); font-weight: 500; }
+.divider { height: 1px; background: var(--gray-100); margin: 14px 0; }
+.pilates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.pil-check { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid var(--gray-100); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--gray-700); transition: background 0.1s; }
+.pil-check:hover { background: var(--gray-50); }
+.pil-check input { accent-color: var(--purple); width: 14px; height: 14px; }
+.level-btn { padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--gray-200); background: transparent; font-size: 12px; cursor: pointer; color: var(--gray-600); font-family: 'DM Sans', sans-serif; transition: all 0.15s; font-weight: 500; }
+.level-btn.sel { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(20,20,20,0.4); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal-box { background: var(--white); border-radius: var(--radius-lg); padding: 24px; width: 620px; max-width: 96vw; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modal-sm { width: 420px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modal-title { font-size: 16px; font-weight: 500; color: var(--gray-800); }
+.close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gray-400); line-height: 1; }
+.close-btn:hover { color: var(--gray-800); }
+.confirm-msg { font-size: 14px; color: var(--gray-600); line-height: 1.6; margin-bottom: 12px; }
+.confirm-name { font-weight: 600; color: var(--gray-800); }
+.confirm-warn { font-size: 12.5px; color: var(--red); padding: 10px 14px; background: var(--red-light); border-radius: var(--radius-sm); border-left: 3px solid var(--red); line-height: 1.5; }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--gray-800); color: var(--white); padding: 11px 18px; border-radius: var(--radius-md); font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999; box-shadow: var(--shadow-lg); }
+.toast.show { opacity: 1; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--gray-400); }
+.empty-state .empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-state p { font-size: 14px; }
+.select-patient { font-size: 13px; padding: 7px 11px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-800); font-family: 'DM Sans', sans-serif; outline: none; min-width: 220px; }
+.select-patient:focus { border-color: var(--teal-mid); }
+.card-actions { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .sidebar { width: 100%; height: auto; position: relative; }
+  .main { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr; }
+  .pilates-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a5 5 0 0 1 5 5c0 2-1 3.5-2.5 4.5L16 20H8l1.5-8.5C8 10.5 7 9 7 7a5 5 0 0 1 5-5z"/>
+        <line x1="9" y1="17" x2="15" y2="17"/>
+      </svg>
+    </div>
+    <h1>Help Saúde Integrada</h1>
+    <p>Sistema de Gestão</p>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="switchPage('pacientes',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Pacientes
+    </button>
+    <button class="nav-item" onclick="switchPage('anamnese',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Anamnese
+    </button>
+    <button class="nav-item" onclick="switchPage('evolucoes',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Evoluções
+    </button>
+    <button class="nav-item" onclick="switchPage('pilates',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Pilates
+    </button>
+    <div class="nav-divider"></div>
+    <button class="nav-item" onclick="switchPage('novo',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Novo Paciente
+    </button>
+  </nav>
+  <div class="sidebar-footer">© 2025 Help Saúde Integrada</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Pacientes</h2>
+    <span class="topbar-date" id="cur-date"></span>
+  </div>
+  <div class="content">
+
+    <div class="page active" id="page-pacientes">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--teal-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-value" id="s-total">0</div>
+          <div class="stat-label">Total de pacientes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-value" id="s-active">0</div>
+          <div class="stat-label">Em tratamento</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--blue-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-value" id="s-sess">0</div>
+          <div class="stat-label">Sessões registradas</div>
+        </div>
+      </div>
+      <div id="patient-list"></div>
+      <div class="empty-state" id="empty-p" style="display:none">
+        <div class="empty-icon">🩺</div>
+        <p>Nenhum paciente cadastrado ainda.<br>Clique em <strong>Novo Paciente</strong> para começar.</p>
+      </div>
+    </div>
+
+    <div class="page" id="page-anamnese">
+      <div class="toolbar">
+        <div class="toolbar-left"><select class="select-patient" id="sel-anamnese" onchange="loadAnamnese()"><option value="">Selecionar paciente...</option></select></div>
+        <div class="toolbar-right"><button class="btn btn-pdf btn-sm" onclick="pdfAnamnese()">PDF Anamnese</button></div>
+      </div>
+      <div id="anamnese-content"><div class="empty-state"><div class="empty-icon">📋</div><p>Selecione um paciente para ver a anamnese.</p></div></div>
+    </div>
+
+    <div class="page" id="page-evolucoes">
+      <div class="toolbar">
+        <div class="toolbar-left"><select class="select-patient" id="sel-evo" onchange="loadEvolucoes()"><option value="">Selecionar paciente...</option></select></div>
+        <div class="toolbar-right">
+          <button class="btn btn-pdf btn-sm" onclick="pdfEvolucoes()">PDF Evoluções</button>
+          <button class="btn btn-primary btn-sm" onclick="openEvoModal()">+ Nova Evolução</button>
+        </div>
+      </div>
+      <div id="evo-content"><div class="empty-state"><div class="empty-icon">📝</div><p>Selecione um paciente para ver as evoluções.</p></div></div>
+    </div>
+
+    <div class="page" id="page-pilates">
+      <div class="toolbar">
+        <div class="toolbar-left"><select class="select-patient" id="sel-pilates" onchange="loadPilates()"><option value="">Selecionar paciente...</option></select></div>
+        <div class="toolbar-right">
+          <button class="btn btn-pdf btn-sm" onclick="pdfPilates()">PDF Pilates</button>
+          <button class="btn btn-purple btn-sm" onclick="openPilatesModal()">+ Nova Sessão</button>
+        </div>
+      </div>
+      <div id="pilates-content"><div class="empty-state"><div class="empty-icon">🧘</div><p>Selecione um paciente para registrar sessões de pilates.</p></div></div>
+    </div>
+
+    <div class="page" id="page-novo">
+      <div class="card">
+        <div class="card-title">Dados pessoais <span class="tag tag-teal">cadastro</span></div>
+        <div class="form-row"><div class="field"><label>Nome completo *</label><input id="np-nome" type="text" placeholder="Nome do paciente"></div><div class="field"><label>Data de nascimento</label><input id="np-nasc" type="date"></div></div>
+        <div class="form-row triple"><div class="field"><label>CPF</label><input id="np-cpf" type="text" placeholder="000.000.000-00" oninput="maskCPF(this)"></div><div class="field"><label>Telefone</label><input id="np-tel" type="text" placeholder="(00) 00000-0000" oninput="maskTel(this)"></div><div class="field"><label>Sexo</label><select id="np-sexo"><option value="">-</option><option>Feminino</option><option>Masculino</option><option>Outro</option></select></div></div>
+        <div class="form-row single"><div class="field"><label>E-mail</label><input id="np-email" type="email" placeholder="email@exemplo.com"></div></div>
+        <div class="form-row single"><div class="field"><label>Endereço</label><input id="np-end" type="text" placeholder="Rua, número, bairro, cidade"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Informações clínicas <span class="tag tag-teal">triagem</span></div>
+        <div class="form-row"><div class="field"><label>Diagnóstico / Queixa principal</label><textarea id="np-diag" placeholder="Descreva o diagnóstico..."></textarea></div><div class="field"><label>Médico solicitante</label><input id="np-medico" type="text" placeholder="Nome do médico"><label style="margin-top:10px">Convênio / Particular</label><input id="np-convenio" type="text" placeholder="Unimed, SUS, Particular..."></div></div>
+        <div class="form-row triple"><div class="field"><label>Peso (kg)</label><input id="np-peso" type="number" placeholder="00"></div><div class="field"><label>Altura (cm)</label><input id="np-altura" type="number" placeholder="000"></div><div class="field"><label>Status</label><select id="np-status"><option value="Em tratamento">Em tratamento</option><option value="Alta">Alta</option><option value="Aguardando">Aguardando</option></select></div></div>
+      </div>
+      <div class="btn-group"><button class="btn btn-outline" onclick="clearNP()">Limpar</button><button class="btn btn-primary" onclick="savePatient()">Salvar paciente</button></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-del">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title">Excluir paciente</span><button class="close-btn" onclick="closeModal('modal-del')">×</button></div>
+    <p class="confirm-msg">Tem certeza que deseja excluir o paciente<br><span class="confirm-name" id="del-name"></span>?</p>
+    <div class="confirm-warn">⚠️ Esta ação é irreversível. Todos os dados de anamnese, evoluções e sessões de pilates deste paciente serão excluídos permanentemente.</div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="closeModal('modal-del')">Cancelar</button><button class="btn btn-danger" onclick="confirmDelete()">Sim, excluir</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-edit-pac">
+  <div class="modal-box">
+    <div class="modal-header"><span class="modal-title">Editar cadastro</span><button class="close-btn" onclick="closeModal('modal-edit-pac')">×</button></div>
+    <div class="form-row"><div class="field"><label>Nome completo *</label><input id="ep-nome" type="text"></div><div class="field"><label>Data de nascimento</label><input id="ep-nasc" type="date"></div></div>
+    <div class="form-row triple"><div class="field"><label>CPF</label><input id="ep-cpf" type="text" oninput="maskCPF(this)"></div><div class="field"><label>Telefone</label><input id="ep-tel" type="text" oninput="maskTel(this)"></div><div class="field"><label>Sexo</label><select id="ep-sexo"><option value="">-</option><option>Feminino</option><option>Masculino</option><option>Outro</option></select></div></div>
+    <div class="form-row single"><div class="field"><label>E-mail</label><input id="ep-email" type="email"></div></div>
+    <div class="form-row single"><div class="field"><label>Endereço</label><input id="ep-end" type="text"></div></div>
+    <div class="form-row"><div class="field"><label>Diagnóstico / Queixa</label><textarea id="ep-diag"></textarea></div><div class="field"><label>Médico solicitante</label><input id="ep-medico" type="text"><label style="margin-top:10px">Convênio</label><input id="ep-convenio" type="text"></div></div>
+    <div class="form-row triple"><div class="field"><label>Peso (kg)</label><input id="ep-peso" type="number"></div><div class="field"><label>Altura (cm)</label><input id="ep-altura" type="number"></div><div class="field"><label>Status</label><select id="ep-status"><option value="Em tratamento">Em tratamento</option><option value="Alta">Alta</option><option value="Aguardando">Aguardando</option></select></div></div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="closeModal('modal-edit-pac')">Cancelar</button><button class="btn btn-primary" onclick="saveEditPac()">Salvar alterações</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-evo">
+  <div class="modal-box">
+    <div class="modal-header"><span class="modal-title" id="evo-modal-title">Nova Evolução</span><button class="close-btn" onclick="closeModal('modal-evo')">×</button></div>
+    <div class="form-row"><div class="field"><label>Data da sessão</label><input id="evo-data" type="date"></div><div class="field"><label>Número da sessão</label><input id="evo-sessao" type="number" min="1"></div></div>
+    <div class="field" style="margin-bottom:12px"><label>Escala de dor (0–10)</label><div class="pain-scale" id="pain-scale-evo"></div></div>
+    <div class="form-row single"><div class="field"><label>Subjetivo — queixa do dia</label><textarea id="evo-subj" placeholder="O que o paciente relata hoje..."></textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Objetivo — avaliação clínica</label><textarea id="evo-obj" placeholder="Achados, testes, goniometria..."></textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Conduta / Procedimentos</label><textarea id="evo-conduta" placeholder="Técnicas e recursos utilizados..."></textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Plano / Próxima sessão</label><textarea id="evo-plano" placeholder="Orientações e próximos passos..."></textarea></div></div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="closeModal('modal-evo')">Cancelar</button><button class="btn btn-primary" id="evo-save-btn" onclick="saveEvo()">Salvar evolução</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-pilates">
+  <div class="modal-box">
+    <div class="modal-header"><span class="modal-title" id="pil-modal-title">Nova Sessão de Pilates</span><button class="close-btn" onclick="closeModal('modal-pilates')">×</button></div>
+    <div class="form-row"><div class="field"><label>Data</label><input id="pil-data" type="date"></div><div class="field"><label>Número da sessão</label><input id="pil-sessao" type="number" min="1"></div></div>
+    <div class="field" style="margin-bottom:12px"><label>Nível</label>
+      <div style="display:flex;gap:6px;margin-top:6px" id="pil-level-btns">
+        <button class="level-btn sel" onclick="selLevel(this,'Iniciante')">Iniciante</button>
+        <button class="level-btn" onclick="selLevel(this,'Intermediário')">Intermediário</button>
+        <button class="level-btn" onclick="selLevel(this,'Avançado')">Avançado</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><label>Exercícios realizados</label><div class="pilates-grid" id="pil-exercises"></div></div>
+    <div class="form-row single"><div class="field"><label>Observações / Exercícios adicionais</label><textarea id="pil-obs" placeholder="Outros exercícios, dificuldades, adaptações..."></textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Orientações para casa</label><textarea id="pil-home" placeholder="Exercícios para fazer em casa..."></textarea></div></div>
+    <div class="field" style="margin-bottom:12px"><label>Escala de dor (0–10)</label><div class="pain-scale" id="pain-scale-pil"></div></div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="closeModal('modal-pilates')">Cancelar</button><button class="btn btn-purple" id="pil-save-btn" onclick="savePilates()">Salvar sessão</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CLINIC='Help Saúde Integrada';
+const {jsPDF}=window.jspdf||{};
+let patients=JSON.parse(localStorage.getItem('hs_patients')||'[]');
+let evolutions=JSON.parse(localStorage.getItem('hs_evolutions')||'{}');
+let anamneses=JSON.parse(localStorage.getItem('hs_anamneses')||'{}');
+let pilSessions=JSON.parse(localStorage.getItem('hs_pilates')||'{}');
+let editPacIdx=-1,editEvoIdx=-1,editPilIdx=-1,delIdx=-1;
+let painEvo=0,painPil=0,pilLevel='Iniciante',pilSelected={};
+const EX=['Footwork','Hundred','Roll Up','Leg Circles','Rolling Like a Ball','Single Leg Stretch','Double Leg Stretch','Spine Stretch','Rocker','Corkscrew','Saw','Swan','Single Leg Kick','Double Leg Kick','Shoulder Bridge','Spine Twist','Side Kick','Teaser','Swimming','Mermaid','Plank','Side Plank','Cat-Cow',"Child's Pose",'Box'];
+const PAGE_TITLES={pacientes:'Pacientes',anamnese:'Anamnese',evolucoes:'Evoluções',pilates:'Pilates',novo:'Novo Paciente'};
+function save(){localStorage.setItem('hs_patients',JSON.stringify(patients));localStorage.setItem('hs_evolutions',JSON.stringify(evolutions));localStorage.setItem('hs_anamneses',JSON.stringify(anamneses));localStorage.setItem('hs_pilates',JSON.stringify(pilSessions))}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')}
+function calcAge(d){if(!d)return'';return Math.floor((Date.now()-new Date(d).getTime())/31557600000)+' anos'}
+function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`}
+function maskCPF(el){let v=el.value.replace(/\D/g,'').slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');el.value=v}
+function maskTel(el){let v=el.value.replace(/\D/g,'').slice(0,11);v=v.replace(/(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2');el.value=v}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function switchPage(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(btn)btn.classList.add('active');
+  document.getElementById('page-title').textContent=PAGE_TITLES[page]||page;
+  if(page==='pacientes')renderPatients();
+  if(['anamnese','evolucoes','pilates'].includes(page))populateSelects();
+}
+function badgeClass(s){return s==='Em tratamento'?'badge-tratamento':s==='Alta'?'badge-alta':'badge-aguardando'}
+function renderPatients(){
+  const list=document.getElementById('patient-list'),empty=document.getElementById('empty-p');
+  const total=patients.length,active=patients.filter(p=>p.status==='Em tratamento').length;
+  const sess=Object.values(evolutions).reduce((a,b)=>a+b.length,0)+Object.values(pilSessions).reduce((a,b)=>a+b.length,0);
+  document.getElementById('s-total').textContent=total;document.getElementById('s-active').textContent=active;document.getElementById('s-sess').textContent=sess;
+  if(!total){list.innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  list.innerHTML=patients.map((p,i)=>`
+    <div class="patient-card">
+      <div class="avatar">${initials(p.nome)}</div>
+      <div class="patient-info" onclick="goAnamnese(${i})">
+        <strong>${p.nome}</strong>
+        <span>${p.nasc?calcAge(p.nasc)+' · ':''}${p.diag||'Sem diagnóstico'}</span>
+      </div>
+      <span class="badge ${badgeClass(p.status)}">${p.status}</span>
+      <div class="card-actions">
+        <button class="btn btn-edit btn-sm" onclick="openEditPac(${i})">Editar</button>
+        <button class="btn btn-pdf btn-sm" onclick="pdfPaciente(${i})">PDF</button>
+        <button class="btn btn-danger btn-sm" onclick="askDelete(${i})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+function askDelete(idx){delIdx=idx;document.getElementById('del-name').textContent=patients[idx].nome;openModal('modal-del')}
+function confirmDelete(){
+  if(delIdx<0)return;
+  const nome=patients[delIdx].nome;
+  const newEvo={},newAnam={},newPil={};
+  patients.forEach((_,i)=>{if(i!==delIdx){const ni=i<delIdx?i:i-1;if(evolutions[i])newEvo[ni]=evolutions[i];if(anamneses[i])newAnam[ni]=anamneses[i];if(pilSessions[i])newPil[ni]=pilSessions[i];}});
+  patients.splice(delIdx,1);evolutions=newEvo;anamneses=newAnam;pilSessions=newPil;delIdx=-1;
+  save();closeModal('modal-del');renderPatients();populateSelects();toast(`Paciente "${nome}" excluído com sucesso.`);
+}
+function goAnamnese(idx){document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active',i===1));switchPage('anamnese');populateSelects();document.getElementById('sel-anamnese').value=idx;loadAnamnese()}
+function populateSelects(){
+  ['sel-anamnese','sel-evo','sel-pilates'].forEach(id=>{
+    const sel=document.getElementById(id),val=sel.value;
+    sel.innerHTML='<option value="">Selecionar paciente...</option>'+patients.map((p,i)=>`<option value="${i}">${p.nome}</option>`).join('');
+    if(val!==''&&patients[val])sel.value=val;
+  });
+}
+function openEditPac(idx){editPacIdx=idx;const p=patients[idx];['nome','nasc','cpf','tel','sexo','email','end','diag','medico','convenio','peso','altura','status'].forEach(f=>document.getElementById('ep-'+f).value=p[f]||'');openModal('modal-edit-pac')}
+function saveEditPac(){if(!document.getElementById('ep-nome').value.trim()){toast('Informe o nome.');return}['nome','nasc','cpf','tel','sexo','email','end','diag','medico','convenio','peso','altura','status'].forEach(f=>patients[editPacIdx][f]=document.getElementById('ep-'+f).value);save();closeModal('modal-edit-pac');renderPatients();populateSelects();toast('Cadastro atualizado!')}
+function loadAnamnese(){
+  const idx=document.getElementById('sel-anamnese').value,cont=document.getElementById('anamnese-content');
+  if(idx===''){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>Selecione um paciente.</p></div>';return}
+  const p=patients[idx],a=anamneses[idx]||{};
+  cont.innerHTML=`<div class="card"><div class="card-title">${p.nome} <span class="tag tag-teal">anamnese</span></div>
+    <div class="info-grid"><div class="info-item"><label>Telefone</label><span>${p.tel||'-'}</span></div><div class="info-item"><label>Convênio</label><span>${p.convenio||'-'}</span></div><div class="info-item"><label>Peso</label><span>${p.peso?p.peso+' kg':'-'}</span></div><div class="info-item"><label>Altura</label><span>${p.altura?p.altura+' cm':'-'}</span></div></div>
+    <div class="divider"></div>
+    <div class="form-row single"><div class="field"><label>Queixa principal</label><textarea id="a-queixa">${a.queixa||p.diag||''}</textarea></div></div>
+    <div class="form-row"><div class="field"><label>Início dos sintomas</label><input id="a-inicio" value="${a.inicio||''}" placeholder="Ex: há 3 meses"></div><div class="field"><label>Fator desencadeante</label><input id="a-fator" value="${a.fator||''}" placeholder="Ex: queda"></div></div>
+    <div class="form-row single"><div class="field"><label>Histórico médico</label><textarea id="a-hist">${a.hist||''}</textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Medicamentos em uso</label><textarea id="a-meds">${a.meds||''}</textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Alergias</label><input id="a-alerg" value="${a.alerg||''}" placeholder="Ex: dipirona"></div></div>
+    <div class="form-row single"><div class="field"><label>Hábitos de vida</label><textarea id="a-habitos">${a.habitos||''}</textarea></div></div>
+    <div class="form-row single"><div class="field"><label>Objetivo do tratamento</label><textarea id="a-obj">${a.objetivo||''}</textarea></div></div>
+    <div class="btn-group"><button class="btn btn-primary" onclick="saveAnamnese(${idx})">Salvar anamnese</button></div></div>`;
+}
+function saveAnamnese(idx){anamneses[idx]={queixa:document.getElementById('a-queixa').value,inicio:document.getElementById('a-inicio').value,fator:document.getElementById('a-fator').value,hist:document.getElementById('a-hist').value,meds:document.getElementById('a-meds').value,alerg:document.getElementById('a-alerg').value,habitos:document.getElementById('a-habitos').value,objetivo:document.getElementById('a-obj').value};save();toast('Anamnese salva!')}
+function buildPainDots(cid,cur,setter){const el=document.getElementById(cid);el.innerHTML='';for(let i=0;i<=10;i++){const d=document.createElement('div');d.className='pain-dot';d.textContent=i;if(i===cur){const c=i<=3?'var(--green)':i<=6?'var(--amber)':'var(--red)';d.style.background=c;d.style.borderColor=c;d.classList.add('sel')}d.onclick=()=>{setter(i);buildPainDots(cid,i,setter)};el.appendChild(d)}}
+function openEvoModal(idx=-1){
+  const patIdx=document.getElementById('sel-evo').value;if(patIdx===''){toast('Selecione um paciente primeiro.');return}
+  editEvoIdx=idx;
+  if(idx===-1){painEvo=0;document.getElementById('evo-data').value=new Date().toISOString().split('T')[0];document.getElementById('evo-sessao').value=(evolutions[patIdx]||[]).length+1;['evo-subj','evo-obj','evo-conduta','evo-plano'].forEach(id=>document.getElementById(id).value='');document.getElementById('evo-modal-title').textContent='Nova Evolução';document.getElementById('evo-save-btn').textContent='Salvar evolução';}
+  else{const e=(evolutions[patIdx]||[])[idx];painEvo=e.dor;document.getElementById('evo-data').value=e.data;document.getElementById('evo-sessao').value=e.sessao;document.getElementById('evo-subj').value=e.subj||'';document.getElementById('evo-obj').value=e.obj||'';document.getElementById('evo-conduta').value=e.conduta||'';document.getElementById('evo-plano').value=e.plano||'';document.getElementById('evo-modal-title').textContent='Editar Evolução';document.getElementById('evo-save-btn').textContent='Salvar alterações';}
+  buildPainDots('pain-scale-evo',painEvo,v=>{painEvo=v});openModal('modal-evo');
+}
+function saveEvo(){const idx=document.getElementById('sel-evo').value;if(!evolutions[idx])evolutions[idx]=[];const obj={data:document.getElementById('evo-data').value,sessao:document.getElementById('evo-sessao').value,dor:painEvo,subj:document.getElementById('evo-subj').value,obj:document.getElementById('evo-obj').value,conduta:document.getElementById('evo-conduta').value,plano:document.getElementById('evo-plano').value};if(editEvoIdx===-1)evolutions[idx].push(obj);else evolutions[idx][editEvoIdx]=obj;save();closeModal('modal-evo');loadEvolucoes();renderPatients();toast(editEvoIdx===-1?'Evolução registrada!':'Evolução atualizada!')}
+function loadEvolucoes(){
+  const idx=document.getElementById('sel-evo').value,cont=document.getElementById('evo-content');
+  if(idx===''){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📝</div><p>Selecione um paciente.</p></div>';return}
+  const evos=evolutions[idx]||[];if(!evos.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📝</div><p>Nenhuma evolução registrada.</p></div>';return}
+  cont.innerHTML=[...evos].reverse().map((e,ri)=>{const i=evos.length-1-ri;const pc=e.dor<=3?'var(--green)':e.dor<=6?'var(--amber)':'var(--red)';const pb=e.dor<=3?'var(--green-light)':e.dor<=6?'var(--amber-light)':'var(--red-light)';return`<div class="evo-item"><div class="evo-header"><div class="evo-meta">${fmtDate(e.data)}<span>Sessão ${e.sessao}</span></div><div class="evo-actions"><span class="badge" style="background:${pb};color:${pc}">Dor: ${e.dor}/10</span><button class="btn btn-edit btn-sm" onclick="openEvoModal(${i})">Editar</button></div></div><div class="evo-body">${e.subj?`<p><strong>Subjetivo:</strong> ${e.subj}</p>`:''}${e.obj?`<p><strong>Objetivo:</strong> ${e.obj}</p>`:''}${e.conduta?`<p><strong>Conduta:</strong> ${e.conduta}</p>`:''}${e.plano?`<p><strong>Plano:</strong> ${e.plano}</p>`:''}</div></div>`;}).join('');
+}
+function selLevel(btn,lv){pilLevel=lv;document.querySelectorAll('#pil-level-btns .level-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel')}
+function buildExList(){const el=document.getElementById('pil-exercises');el.innerHTML=EX.map(ex=>`<label class="pil-check"><input type="checkbox" ${pilSelected[ex]?'checked':''} onchange="pilSelected['${ex}']=this.checked"> ${ex}</label>`).join('')}
+function openPilatesModal(idx=-1){
+  const patIdx=document.getElementById('sel-pilates').value;if(patIdx===''){toast('Selecione um paciente primeiro.');return}
+  editPilIdx=idx;pilSelected={};
+  if(idx===-1){painPil=0;pilLevel='Iniciante';document.getElementById('pil-data').value=new Date().toISOString().split('T')[0];document.getElementById('pil-sessao').value=(pilSessions[patIdx]||[]).length+1;document.getElementById('pil-obs').value='';document.getElementById('pil-home').value='';document.getElementById('pil-modal-title').textContent='Nova Sessão de Pilates';document.getElementById('pil-save-btn').textContent='Salvar sessão';}
+  else{const s=(pilSessions[patIdx]||[])[idx];painPil=s.dor;pilLevel=s.nivel||'Iniciante';document.getElementById('pil-data').value=s.data;document.getElementById('pil-sessao').value=s.sessao;document.getElementById('pil-obs').value=s.obs||'';document.getElementById('pil-home').value=s.home||'';(s.exercises||[]).forEach(ex=>{pilSelected[ex]=true});document.getElementById('pil-modal-title').textContent='Editar Sessão de Pilates';document.getElementById('pil-save-btn').textContent='Salvar alterações';}
+  document.querySelectorAll('#pil-level-btns .level-btn').forEach(b=>b.classList.toggle('sel',b.textContent===pilLevel));buildExList();buildPainDots('pain-scale-pil',painPil,v=>{painPil=v});openModal('modal-pilates');
+}
+function savePilates(){const idx=document.getElementById('sel-pilates').value;if(!pilSessions[idx])pilSessions[idx]=[];const obj={data:document.getElementById('pil-data').value,sessao:document.getElementById('pil-sessao').value,nivel:pilLevel,exercises:Object.keys(pilSelected).filter(k=>pilSelected[k]),obs:document.getElementById('pil-obs').value,home:document.getElementById('pil-home').value,dor:painPil};if(editPilIdx===-1)pilSessions[idx].push(obj);else pilSessions[idx][editPilIdx]=obj;save();closeModal('modal-pilates');loadPilates();renderPatients();toast(editPilIdx===-1?'Sessão registrada!':'Sessão atualizada!')}
+function loadPilates(){
+  const idx=document.getElementById('sel-pilates').value,cont=document.getElementById('pilates-content');
+  if(idx===''){cont.innerHTML='<div class="empty-state"><div class="empty-icon">🧘</div><p>Selecione um paciente.</p></div>';return}
+  const sess=pilSessions[idx]||[];if(!sess.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">🧘</div><p>Nenhuma sessão de pilates registrada.</p></div>';return}
+  const lvlC={Iniciante:'var(--green)',Intermediário:'var(--amber)',Avançado:'var(--purple)'};const lvlB={Iniciante:'var(--green-light)',Intermediário:'var(--amber-light)',Avançado:'var(--purple-light)'};
+  cont.innerHTML=[...sess].reverse().map((s,ri)=>{const i=sess.length-1-ri;const lc=lvlC[s.nivel]||'var(--purple)',lb=lvlB[s.nivel]||'var(--purple-light)';const pc=s.dor<=3?'var(--green)':s.dor<=6?'var(--amber)':'var(--red)';const pb=s.dor<=3?'var(--green-light)':s.dor<=6?'var(--amber-light)':'var(--red-light)';return`<div class="evo-item"><div class="evo-header"><div class="evo-meta">${fmtDate(s.data)}<span>Sessão ${s.sessao}</span></div><div class="evo-actions"><span class="badge" style="background:${lb};color:${lc}">${s.nivel}</span><span class="badge" style="background:${pb};color:${pc}">Dor: ${s.dor}/10</span><button class="btn btn-edit btn-sm" onclick="openPilatesModal(${i})">Editar</button></div></div><div class="evo-body">${s.exercises&&s.exercises.length?`<p><strong>Exercícios:</strong> ${s.exercises.join(', ')}</p>`:''}${s.obs?`<p><strong>Observações:</strong> ${s.obs}</p>`:''}${s.home?`<p><strong>Para casa:</strong> ${s.home}</p>`:''}</div></div>`;}).join('');
+}
+function savePatient(){const nome=document.getElementById('np-nome').value.trim();if(!nome){toast('Informe o nome do paciente.');return}patients.push({nome,nasc:document.getElementById('np-nasc').value,cpf:document.getElementById('np-cpf').value,tel:document.getElementById('np-tel').value,sexo:document.getElementById('np-sexo').value,email:document.getElementById('np-email').value,end:document.getElementById('np-end').value,diag:document.getElementById('np-diag').value,medico:document.getElementById('np-medico').value,convenio:document.getElementById('np-convenio').value,peso:document.getElementById('np-peso').value,altura:document.getElementById('np-altura').value,status:document.getElementById('np-status').value});save();clearNP();toast('Paciente cadastrado com sucesso!');document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active',i===0));switchPage('pacientes')}
+function clearNP(){['np-nome','np-nasc','np-cpf','np-tel','np-email','np-end','np-diag','np-medico','np-convenio','np-peso','np-altura'].forEach(id=>document.getElementById(id).value='');document.getElementById('np-sexo').value='';document.getElementById('np-status').value='Em tratamento'}
+function mkPDF(sub){const doc=new jsPDF(),W=doc.internal.pageSize.getWidth();doc.setFillColor(15,110,86);doc.rect(0,0,W,24,'F');doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text(CLINIC,14,15);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(sub,W-14,15,{align:'right'});doc.setFontSize(9);doc.text('Gerado em: '+new Date().toLocaleDateString('pt-BR'),14,21);doc.setTextColor(40,40,40);return{doc,y:32,W}}
+function addSec(ctx,label){if(ctx.y>260){ctx.doc.addPage();ctx.y=20}ctx.doc.setFillColor(225,245,238);ctx.doc.rect(14,ctx.y-4,ctx.W-28,8,'F');ctx.doc.setFont('helvetica','bold');ctx.doc.setFontSize(10);ctx.doc.setTextColor(15,110,86);ctx.doc.text(label,16,ctx.y+1);ctx.y+=11;ctx.doc.setTextColor(40,40,40);ctx.doc.setFont('helvetica','normal')}
+function addF(ctx,label,val){if(!val)return;const lines=ctx.doc.splitTextToSize(`${label}: ${val}`,ctx.W-28);lines.forEach(l=>{if(ctx.y>270){ctx.doc.addPage();ctx.y=20}ctx.doc.setFontSize(9.5);ctx.doc.text(l,14,ctx.y);ctx.y+=5.5});ctx.y+=1}
+function pdfPaciente(idx){const p=patients[idx],ctx=mkPDF('Cadastro do Paciente');addSec(ctx,'Dados Pessoais');addF(ctx,'Nome',p.nome);addF(ctx,'Nascimento',fmtDate(p.nasc));addF(ctx,'Idade',calcAge(p.nasc));addF(ctx,'Sexo',p.sexo);addF(ctx,'CPF',p.cpf);addF(ctx,'Telefone',p.tel);addF(ctx,'E-mail',p.email);addF(ctx,'Endereço',p.end);addSec(ctx,'Informações Clínicas');addF(ctx,'Diagnóstico',p.diag);addF(ctx,'Médico',p.medico);addF(ctx,'Convênio',p.convenio);addF(ctx,'Peso',p.peso?p.peso+' kg':'');addF(ctx,'Altura',p.altura?p.altura+' cm':'');addF(ctx,'Status',p.status);const a=anamneses[idx]||{};if(Object.values(a).some(v=>v)){addSec(ctx,'Anamnese');addF(ctx,'Queixa',a.queixa);addF(ctx,'Início',a.inicio);addF(ctx,'Fator',a.fator);addF(ctx,'Histórico',a.hist);addF(ctx,'Medicamentos',a.meds);addF(ctx,'Alergias',a.alerg);addF(ctx,'Hábitos',a.habitos);addF(ctx,'Objetivo',a.objetivo)}ctx.doc.save(`Paciente_${p.nome.replace(/ /g,'_')}.pdf`);toast('PDF gerado!')}
+function pdfAnamnese(){const idx=document.getElementById('sel-anamnese').value;if(idx===''){toast('Selecione um paciente.');return}const p=patients[idx],a=anamneses[idx]||{},ctx=mkPDF('Anamnese Fisioterapêutica');addF(ctx,'Paciente',p.nome);ctx.y+=4;addSec(ctx,'Anamnese');addF(ctx,'Queixa',a.queixa||p.diag);addF(ctx,'Início',a.inicio);addF(ctx,'Fator',a.fator);addF(ctx,'Histórico',a.hist);addF(ctx,'Medicamentos',a.meds);addF(ctx,'Alergias',a.alerg);addF(ctx,'Hábitos',a.habitos);addF(ctx,'Objetivo',a.objetivo);ctx.doc.save(`Anamnese_${p.nome.replace(/ /g,'_')}.pdf`);toast('PDF gerado!')}
+function pdfEvolucoes(){const idx=document.getElementById('sel-evo').value;if(idx===''){toast('Selecione um paciente.');return}const p=patients[idx],evos=evolutions[idx]||[];if(!evos.length){toast('Nenhuma evolução para exportar.');return}const ctx=mkPDF('Evoluções Fisioterapêuticas');addF(ctx,'Paciente',p.nome);addF(ctx,'Total de sessões',String(evos.length));ctx.y+=4;evos.forEach(e=>{addSec(ctx,`Sessão ${e.sessao} — ${fmtDate(e.data)}`);addF(ctx,'Dor',e.dor+'/10');addF(ctx,'Subjetivo',e.subj);addF(ctx,'Objetivo',e.obj);addF(ctx,'Conduta',e.conduta);addF(ctx,'Plano',e.plano);ctx.y+=2});ctx.doc.save(`Evolucoes_${p.nome.replace(/ /g,'_')}.pdf`);toast('PDF gerado!')}
+function pdfPilates(){const idx=document.getElementById('sel-pilates').value;if(idx===''){toast('Selecione um paciente.');return}const p=patients[idx],sess=pilSessions[idx]||[];if(!sess.length){toast('Nenhuma sessão para exportar.');return}const ctx=mkPDF('Sessões de Pilates');addF(ctx,'Paciente',p.nome);addF(ctx,'Total de sessões',String(sess.length));ctx.y+=4;sess.forEach(s=>{addSec(ctx,`Sessão ${s.sessao} — ${fmtDate(s.data)}`);addF(ctx,'Nível',s.nivel);addF(ctx,'Dor',s.dor+'/10');if(s.exercises&&s.exercises.length)addF(ctx,'Exercícios',s.exercises.join(', '));addF(ctx,'Observações',s.obs);addF(ctx,'Para casa',s.home);ctx.y+=2});ctx.doc.save(`Pilates_${p.nome.replace(/ /g,'_')}.pdf`);toast('PDF gerado!')}
+document.getElementById('cur-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderPatients();populateSelects();
+</script>
+</body>
+</html>
